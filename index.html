@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 Masters Pool</title>
+  <style>
+    @font-face {
+      font-family: 'Masters';
+      src: url('Masters.otf') format('opentype');
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Page ── */
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: #0d3321;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ── Page header ── */
+    .page-header {
+      background: #154734;
+      border-bottom: 4px solid #FFD200;
+      padding: 1.25rem 2rem;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: padding 0.3s ease, box-shadow 0.3s ease;
+    }
+    .page-header.shrunk {
+      padding: 0.5rem 2rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .page-header.shrunk h1 {
+      font-size: 1.1rem;
+    }
+    .page-header.shrunk .subtitle {
+      display: none;
+    }
+
+    .page-header h1 {
+      font-family: 'Masters', Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: bold;
+      letter-spacing: 3px;
+      color: #FFD200;
+      transition: font-size 0.3s ease;
+    }
+
+    .page-header .subtitle {
+      font-size: 0.78rem;
+      color: rgba(255, 210, 0, 0.6);
+      font-style: italic;
+      margin-top: 0.25rem;
+      letter-spacing: 1px;
+    }
+
+    .page-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Scoreboard frame with azalea borders ── */
+    .scoreboard-frame {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      max-width: 860px;
+      overflow: visible;
+    }
+
+    .azalea-side {
+      position: absolute;
+      top: 0;
+      width: 260px;
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .azalea-left  { left:  -140px; transform: scaleX(-1); }
+    .azalea-right { right: -140px; }
+
+    /* ── Main Scoreboard ── */
+    .scoreboard {
+      width: 100%;
+      max-width: 860px;
+      border-radius: 10px 10px 4px 4px;
+      overflow: hidden;
+      box-shadow: 0 12px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
+      border: 5px solid #0d3321;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Yellow arch */
+    .arch {
+      background: #FFD200;
+      padding: 1.5rem 2rem 1.25rem;
+      text-align: center;
+      border-bottom: 4px solid #154734;
+    }
+
+    .arch-title {
+      font-family: 'Masters', Georgia, serif;
+      font-size: 2.4rem;
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: #154734;
+      line-height: 1;
+    }
+
+    .arch-subtitle {
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      color: #154734;
+      opacity: 0.7;
+      margin-top: 0.3rem;
+      font-style: italic;
+    }
+
+    .refresh-bar {
+      margin-top: 0.6rem;
+      font-size: 0.72rem;
+      color: rgba(21,71,52,0.6);
+    }
+
+    #refresh-btn {
+      background: none;
+      border: 1px solid rgba(21,71,52,0.35);
+      color: #154734;
+      padding: 0.1rem 0.55rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      margin-left: 0.4rem;
+    }
+    #refresh-btn:hover { background: rgba(21,71,52,0.08); }
+
+    /* Score table */
+    .score-area {
+      background: #fff;
+      position: relative;
+      z-index: 0;
+    }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .score-table thead tr {
+      background: #f2f2ec;
+      border-bottom: 2px solid #154734;
+    }
+
+    .score-table th {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #154734;
+      text-align: center;
+      font-weight: bold;
+    }
+    .score-table th.name-col { text-align: left; }
+
+    .score-table td {
+      padding: 0.65rem 0.75rem;
+      text-align: center;
+      color: #154734;
+      border-bottom: 1px solid #e8e8e0;
+      font-size: 0.95rem;
+    }
+    .score-table tr:last-child td { border-bottom: none; }
+    .score-table tr.lb-row { cursor: pointer; }
+    .score-table tr.lb-row:hover td { background: #fffdf0; }
+    .score-table tr.lb-row:hover .expand-chevron { color: #154734; }
+    .score-table tr.top-row td { background: #fffde0; }
+    .score-table tr.top-row:hover td { background: #fff8c0; }
+
+    .expand-chevron {
+      font-size: 0.75rem;
+      color: #bbb;
+      margin-left: 0.3rem;
+      display: inline-block;
+      transition: transform 0.3s ease, color 0.2s;
+    }
+    .lb-row.open .expand-chevron {
+      transform: rotate(90deg);
+      color: #154734;
+    }
+
+    /* Expand panel — hidden by default, shown as tbody */
+    .expand-panel { display: none; }
+    .expand-panel.expanded { display: table-row-group; }
+
+    .expand-golfer-row {
+      background: #f7f9f7;
+      animation: expandFadeIn 0.22s ease both;
+    }
+    .expand-golfer-row:nth-child(2) { animation-delay: 0.04s; }
+    .expand-golfer-row:nth-child(3) { animation-delay: 0.08s; }
+    .expand-golfer-row:nth-child(4) { animation-delay: 0.12s; }
+
+    @keyframes expandFadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .expand-golfer-row td {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+      color: #154734;
+      border-bottom: 1px solid #e0e8e0;
+      text-align: center;
+    }
+    .expand-golfer-row:last-child td { border-bottom: 2px solid #154734; }
+    .expand-golfer-name {
+      text-align: left !important;
+      font-style: italic;
+      font-weight: normal !important;
+      color: #555 !important;
+      padding-left: 2.5rem !important;
+    }
+
+    .score-table td.pos-col {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #aaa;
+      width: 38px;
+    }
+    .score-table tr.top-row td.pos-col { color: #c8a200; }
+
+    .score-table td.name-col {
+      text-align: left;
+      font-weight: bold;
+      font-size: 1rem;
+      color: #154734;
+    }
+
+    /* ── Teams Section ── */
+    .teams-board {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .teams-board-arch {
+      background: #FFD200;
+      border-radius: 10px 10px 0 0;
+      padding: 0.9rem 2rem;
+      text-align: center;
+      border-bottom: 4px solid #154734;
+    }
+
+    .teams-board-title {
+      font-family: 'Masters', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #154734;
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 1rem 0;
+    }
+
+    .teams-grid > .team-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      width: calc(50% - 0.625rem);
+      margin: 0 auto;
+    }
+
+    /* Team card - flip container */
+    .team-card {
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+      border: 3px solid #154734;
+      perspective: 1200px;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+      border-radius: 9px;
+    }
+
+    .team-card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-front {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: rotateY(180deg);
+      background: white;
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      background: #FFD200;
+      padding: 0.75rem 1rem 0.6rem;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 2px solid #154734;
+      position: relative;
+    }
+
+    .card-name {
+      font-family: 'Masters', Georgia, serif;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #154734;
+      font-size: 1.4rem;
+      text-align: center;
+      flex: 1;
+    }
+
+    .card-total {
+      font-weight: bold;
+      font-size: 1.1rem;
+      background: #154734;
+      color: #fff;
+      border-radius: 8px;
+      padding: 0.25rem 0.6rem;
+      min-width: 2.5rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .card-header-spacer { min-width: 2.5rem; flex-shrink: 0; }
+    .card-total.under { color: #FFD200; }
+    .card-total.even  { color: #fff; }
+    .card-total.over  { background: #cc1100; color: #fff; }
+    .card-total.none  { background: rgba(21,71,52,0.25); color: rgba(21,71,52,0.55); font-size: 0.85rem; }
+
+    /* Rank badge */
+    .rank-badge {
+      position: absolute;
+      top: 0.5rem;
+      left: 0.6rem;
+      font-size: 0.8rem;
+      font-weight: bold;
+      padding: 0.2rem 0.55rem;
+      border-radius: 20px;
+      background: #154734;
+      color: #FFD200;
+      letter-spacing: 0.5px;
+    }
+    .rank-badge.rank-1 { background: #c8a200; color: #fff; }
+    .rank-badge.rank-2 { background: #888;    color: #fff; }
+    .rank-badge.rank-3 { background: #a0522d; color: #fff; }
+
+    /* Flip hint */
+    .flip-hint {
+      text-align: center;
+      font-size: 0.65rem;
+      color: rgba(21,71,52,0.45);
+      padding: 0.3rem;
+      font-style: italic;
+      background: #f5f5ef;
+      border-top: 1px solid #e8e8e0;
+    }
+
+    /* Back face table */
+    .back-table {
+      width: 100%;
+      border-collapse: collapse;
+      flex: 1;
+    }
+    .back-table th {
+      font-size: 0.65rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #154734;
+      padding: 0.4rem 0.5rem;
+      text-align: center;
+      border-bottom: 1px solid #d0d0c8;
+      background: #f2f5f2;
+    }
+    .back-table th.name-th { text-align: left; padding-left: 0.75rem; }
+    .back-table td {
+      padding: 0.55rem 0.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #154734;
+      border-bottom: 1px solid #ededE5;
+    }
+    .back-table td.name-td { text-align: left; padding-left: 0.75rem; font-size: 0.82rem; }
+    .back-table tr:last-child td { border-bottom: none; }
+    .back-hint {
+      text-align: center;
+      font-size: 0.65rem;
+      color: rgba(21,71,52,0.45);
+      padding: 0.35rem;
+      font-style: italic;
+      border-top: 1px solid #e8e8e0;
+    }
+
+    /* Cut badge */
+    .cut-badge {
+      display: inline-block;
+      font-size: 0.58rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      color: #fff;
+      background: #cc1100;
+      padding: 0.05rem 0.3rem;
+      border-radius: 3px;
+      margin-left: 0.3rem;
+      vertical-align: middle;
+    }
+
+    /* Golfer photo tiles */
+    .golfer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: #154734;
+    }
+
+    .golfer-tile {
+      background: linear-gradient(160deg, #2d7a50 0%, #1e5c3a 60%, #154734 100%);
+      padding: 1.1rem 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .golfer-photo-wrap {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid #154734;
+      margin-bottom: 0.5rem;
+      background: #154734;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .golfer-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .golfer-initials {
+      color: #FFD200;
+      font-size: 1.2rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .golfer-initials.hidden { display: none; }
+
+    .golfer-name {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: rgba(255,255,255,0.88);
+      margin-bottom: 0.45rem;
+      line-height: 1.25;
+    }
+
+    .golfer-total-badge {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #FFD200;
+      margin-bottom: 0.45rem;
+    }
+    .golfer-total-badge .under { color: #FFD200; }
+    .golfer-total-badge .even  { color: #ffffff; }
+    .golfer-total-badge .over  { color: #ff6b6b; }
+
+    .back-table .even { color: #fff; }
+
+    .round-scores {
+      display: flex;
+      gap: 0.3rem;
+    }
+
+    .round-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 24px;
+    }
+
+    .round-lbl {
+      font-size: 0.55rem;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.1rem;
+    }
+
+    /* ── Score colors ── */
+    .under { color: #154734; font-weight: bold; }
+    .over  { color: #cc1100; font-weight: bold; }
+    .even  { color: #333;    font-weight: bold; }
+    .dash  { color: #ccc; }
+
+    /* ── Loading / Error ── */
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #aaa;
+      font-style: italic;
+      font-size: 0.9rem;
+      background: white;
+    }
+    .error-msg {
+      background: #fff5f5;
+      color: #c00;
+      padding: 1rem;
+      font-size: 0.88rem;
+    }
+
+    /* ── Azalea footer ── */
+    .azalea-footer {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      margin-top: -0.75rem;
+      flex-shrink: 0;
+      line-height: 0;
+      vertical-align: bottom;
+    }
+
+    .azalea-img {
+      height: 260px;
+      width: auto;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      /* Header */
+      .page-header { padding: 0.9rem 1rem; }
+      .page-header h1 { font-size: 1.15rem; letter-spacing: 2px; }
+      .page-header .subtitle { font-size: 0.68rem; }
+      .page-header.shrunk { padding: 0.4rem 1rem; }
+      .page-header.shrunk h1 { font-size: 0.95rem; }
+
+      /* Page wrap */
+      .page-wrap { padding: 1rem 0.5rem; gap: 1.25rem; }
+
+      /* Azalea side borders — hide on mobile, not enough room */
+      .azalea-side { display: none; }
+      .scoreboard-frame { max-width: 100%; }
+
+      /* Leaderboard */
+      .arch-title { font-size: 1.5rem; letter-spacing: 3px; }
+      .arch { padding: 1rem 1rem 0.85rem; }
+      .refresh-bar { font-size: 0.7rem; }
+      .score-table th, .score-table td { padding: 0.45rem 0.3rem; font-size: 0.78rem; }
+      .score-table td.name-col { font-size: 0.85rem; }
+      .score-table th.name-col { font-size: 0.65rem; }
+      .expand-golfer-row td { padding: 0.35rem 0.3rem; font-size: 0.75rem; }
+      .expand-golfer-name { padding-left: 1.2rem !important; }
+
+      /* Teams section */
+      .teams-board-arch { padding: 0.85rem 1rem 0.7rem; }
+      .teams-board-title { font-size: 1.5rem; letter-spacing: 3px; }
+      .teams-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding: 0.75rem 0;
+      }
+      /* Cancel the last-card centering hack on single column */
+      .teams-grid > .team-card:last-child:nth-child(odd) {
+        grid-column: auto;
+        width: 100%;
+        margin: 0;
+      }
+
+      /* Card header */
+      .card-name { font-size: 1.2rem; }
+      .card-total { font-size: 1rem; padding: 0.2rem 0.5rem; }
+
+      /* Golfer tiles — 2-column stays but smaller */
+      .golfer-tile { padding: 0.75rem 0.5rem 0.7rem; }
+      .golfer-photo-wrap { width: 72px; height: 72px; }
+      .golfer-name { font-size: 0.7rem; }
+      .golfer-total-badge { font-size: 0.9rem; }
+
+      /* Back table */
+      .back-table th, .back-table td { padding: 0.4rem 0.3rem; font-size: 0.75rem; }
+
+      /* Flip hints */
+      .flip-hint, .back-hint { font-size: 0.7rem; padding: 0.4rem; }
+
+      /* Azalea footer — smaller on mobile */
+      .azalea-img { height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Delaney-George Masters Pool</h1>
+  <div class="subtitle">Augusta National Golf Club &middot; April 9&ndash;12, 2026</div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- Main leaderboard scoreboard -->
+  <div class="scoreboard-frame">
+    <img src="azalea_border.webp" class="azalea-side azalea-left"  alt="">
+    <img src="azalea_border.webp" class="azalea-side azalea-right" alt="">
+    <div class="scoreboard">
+      <div class="arch">
+        <div class="arch-title">Leaderboard</div>
+        <div class="refresh-bar">
+          Updated: <span id="last-updated">—</span>
+          <button id="refresh-btn" onclick="loadData()">&#8635; Refresh</button>
+        </div>
+      </div>
+      <div class="score-area">
+        <div id="leaderboard"><div class="loading">Loading&hellip;</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team detail cards -->
+  <div class="teams-board">
+    <div class="teams-board-arch">
+      <div class="teams-board-title">Teams</div>
+    </div>
+    <div class="teams-grid" id="teams-grid">
+      <div class="loading">Loading&hellip;</div>
+    </div>
+  </div>
+
+</div>
+<script>
+  const SHEET_ID = '1z-t0B6IcssxpMeEQWtp_9NSHN6G7XFNqpN2OxdGtNtM';
+
+  const PLAYER_IDS = {
+    'Cameron Young': 51766, 'Ludvig Aberg': 52955, 'Brooks Koepka': 35449,
+    'Min Woo Lee': 50485, 'Bryson DeChambeau': 47959, 'Akshay Bhatia': 52372,
+    'Chris Gotterup': 54400, 'Daniel Berger': 36222, 'Xander Schauffele': 48081,
+    'Collin Morikawa': 50525, 'Viktor Hovland': 46717, 'Sepp Straka': 47420,
+    'Tommy Fleetwood': 30911, 'Jake Knapp': 54628, 'Robert MacIntyre': 48153,
+    'JJ Spaun': 36998, 'Jon Rahm': 46970, 'Justin Rose': 24502,
+    'Adam Scott': 24361, 'Jacob Bridgeman': 55182, 'Scottie Scheffler': 46046,
+    'Hideki Matsuyama': 29725, 'Jordan Spieth': 34046, 'Gary Woodland': 27644,
+    'Rory McIlroy': 28237, 'Matt Fitzpatrick': 40098, 'Patrick Reed': 35548,
+    'Si Woo Kim': 39971
+  };
+
+  const LOCAL_PHOTOS = {
+    'Cameron Young':     'Player Images/young.webp',
+    'Ludvig Aberg':      'Player Images/Aberg.png',
+    'Brooks Koepka':     'Player Images/koepka.webp',
+    'Min Woo Lee':       'Player Images/lee.webp',
+    'Bryson DeChambeau': 'Player Images/dechambeau.webp',
+    'Akshay Bhatia':     'Player Images/Bhatia.png',
+    'Chris Gotterup':    'Player Images/Gotterup.webp',
+    'Daniel Berger':     'Player Images/Berger.webp',
+    'Xander Schauffele': 'Player Images/schauffele.webp',
+    'Collin Morikawa':   'Player Images/morikawa.webp',
+    'Viktor Hovland':    'Player Images/hovland.webp',
+    'Sepp Straka':       'Player Images/straka.webp',
+    'Tommy Fleetwood':   'Player Images/fleetwood.webp',
+    'Jake Knapp':        'Player Images/Knapp.png',
+    'Robert MacIntyre':  'Player Images/macintyre.webp',
+    'JJ Spaun':          'Player Images/spaun.webp',
+    'Jon Rahm':          'Player Images/rahm.webp',
+    'Justin Rose':       'Player Images/rose.webp',
+    'Adam Scott':        'Player Images/scott.webp',
+    'Jacob Bridgeman':   'Player Images/Bridgeman.png',
+    'Scottie Scheffler': 'Player Images/scheffler.webp',
+    'Hideki Matsuyama':  'Player Images/matsuyama.webp',
+    'Gary Woodland':     'Player Images/woodland.webp',
+    'Rory McIlroy':      'Player Images/mcilroy.webp',
+    'Matt Fitzpatrick':  'Player Images/fitzpatrick.webp',
+    'Patrick Reed':      'Player Images/reed.webp',
+    'Si Woo Kim':        'Player Images/kim.webp',
+  };
+
+  function photoUrl(name) {
+    if (LOCAL_PHOTOS[name]) return LOCAL_PHOTOS[name];
+    const id = PLAYER_IDS[name];
+    if (!id) return null;
+    return `https://pga-tour-res.cloudinary.com/image/upload/c_thumb,g_face,z_0.7,q_auto,f_auto,dpr_2.0,w_160,h_160,b_rgb:F2F2F2/headshots_${id}`;
+  }
+
+  function initials(name) {
+    return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 3);
+  }
+
+  // ── Load via JSONP ───────────────────────────────────────────────────
+  function loadSheetData() {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      let done = false;
+
+      const timeout = setTimeout(() => {
+        if (done) return; done = true; script.remove();
+        reject(new Error('Timed out. Check your internet connection.'));
+      }, 12000);
+
+      window.google = window.google || {};
+      window.google.visualization = window.google.visualization || {};
+      window.google.visualization.Query = {
+        setResponse(res) {
+          if (done) return; done = true;
+          clearTimeout(timeout); script.remove();
+          if (res.status === 'error') {
+            reject(new Error(res.errors?.[0]?.message || 'Sheet error'));
+          } else {
+            resolve(res.table);
+          }
+        }
+      };
+
+      script.onerror = () => {
+        if (done) return; done = true;
+        clearTimeout(timeout); script.remove();
+        reject(new Error('Failed to load sheet. Check internet connection.'));
+      };
+
+      script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=0`;
+      document.head.appendChild(script);
+    });
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────
+  function asNum(v) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'number') return v;
+    const n = Number(String(v).trim());
+    return isNaN(n) ? null : n;
+  }
+
+  function asStr(v) {
+    return (v === null || v === undefined) ? '' : String(v).trim();
+  }
+
+  function fmtScore(n) {
+    if (n === null) return `<span class="dash">—</span>`;
+    if (n === 0)   return `<span class="even">E</span>`;
+    if (n < 0)     return `<span class="under">${n}</span>`;
+    return `<span class="over">+${n}</span>`;
+  }
+
+  function scoreClass(n) {
+    if (n === null) return 'none';
+    if (n < 0) return 'under';
+    if (n > 0) return 'over';
+    return 'even';
+  }
+
+  function teamScoreDisplay(n) {
+    if (n === null) return '—';
+    if (n === 0) return 'E';
+    if (n > 0) return '+' + n;
+    return String(n);
+  }
+
+  // ── Parse ────────────────────────────────────────────────────────────
+  // Sheet columns: A[0]=person  B[1]=golfer  C[2]=R1  D[3]=R2  E[4]=R3  F[5]=R4  G[6]=total  H[7]=teamScore
+  function parseSheet(table) {
+    const rows = (table.rows || []).map(row =>
+      (row.c || []).map(cell => (cell ? cell.v : null))
+    );
+
+    // Find first row where col[0] is all-caps player name (e.g. "SHARON")
+    let scoresStart = -1;
+    for (let i = 0; i < rows.length; i++) {
+      const cell = asStr(rows[i][0]);
+      if (cell && /^[A-Z]{2,}$/.test(cell)) { scoresStart = i; break; }
+    }
+    if (scoresStart < 0) throw new Error('Could not find player data in the sheet.');
+
+    const players = [];
+    let cur = null;
+
+    for (let i = scoresStart; i < rows.length; i++) {
+      const r = rows[i];
+      const personCell = asStr(r[0]);
+      const golferCell = asStr(r[1]);
+
+      if (asStr(r[1]) === 'Name') break;
+      if (!golferCell) continue;
+
+      if (personCell && /^[A-Z]{2,}$/.test(personCell)) {
+        cur = {
+          name: personCell.charAt(0).toUpperCase() + personCell.slice(1).toLowerCase(),
+          golfers: [],
+          teamScore: asNum(r[7])
+        };
+        players.push(cur);
+      }
+
+      if (cur) {
+        cur.golfers.push({
+          name: golferCell,
+          r1: asNum(r[2]), r2: asNum(r[3]), r3: asNum(r[4]), r4: asNum(r[5]),
+          total: asNum(r[6])
+        });
+      }
+    }
+
+    // Compute per-player round totals for the scoreboard
+    players.forEach(p => {
+      const sumRound = key => {
+        const vals = p.golfers.map(g => g[key]).filter(v => v !== null);
+        return vals.length > 0 ? vals.reduce((a, b) => a + b, 0) : null;
+      };
+      p.r1 = sumRound('r1');
+      p.r2 = sumRound('r2');
+      p.r3 = sumRound('r3');
+      p.r4 = sumRound('r4');
+
+      // If no rounds played yet, treat formula zeros as blank
+      const anyRound = p.golfers.some(g => g.r1 !== null || g.r2 !== null || g.r3 !== null || g.r4 !== null);
+      if (!anyRound) {
+        p.golfers.forEach(g => { g.total = null; });
+        p.teamScore = null;
+        p.r1 = p.r2 = p.r3 = p.r4 = null;
+      }
+    });
+
+    const leaderboard = [...players]
+      .filter(p => p.teamScore !== null)
+      .sort((a, b) => a.teamScore - b.teamScore);
+
+    // Assign ranks with tie detection
+    leaderboard.forEach((p, i) => {
+      p.rank = (i === 0 || p.teamScore !== leaderboard[i - 1].teamScore) ? i + 1 : leaderboard[i - 1].rank;
+      p.isTied = leaderboard.filter(q => q.teamScore === p.teamScore).length > 1;
+    });
+
+    // Copy rank back onto the original players array
+    const rankMap = {};
+    leaderboard.forEach(p => { rankMap[p.name] = { rank: p.rank, isTied: p.isTied }; });
+    players.forEach(p => { const r = rankMap[p.name] || {}; p.rank = r.rank || null; p.isTied = r.isTied || false; });
+
+    // Detect missed cut: has R1+R2 but no R3, when R3 data exists for others
+    const anyR3 = players.some(p => p.golfers.some(g => g.r3 !== null));
+    if (anyR3) {
+      players.forEach(p => p.golfers.forEach(g => {
+        g.missedCut = g.r1 !== null && g.r2 !== null && g.r3 === null;
+      }));
+    }
+
+    return { players, leaderboard };
+  }
+
+  // ── Render leaderboard ───────────────────────────────────────────────
+  function renderLeaderboard(leaderboard, players) {
+    const el = document.getElementById('leaderboard');
+    const list = leaderboard.length ? leaderboard : players;
+    const hasScores = leaderboard.length > 0;
+
+    // Build a map from name → full player object (with golfers array)
+    const playerMap = {};
+    players.forEach(p => { playerMap[p.name] = p; });
+
+    const rows = list.map((p, i) => {
+      const pos = hasScores ? (i + 1) : '—';
+      const full = playerMap[p.name];
+      const golferRows = full ? full.golfers.map(g => {
+        const cutBadge = g.missedCut ? ` <span class="cut-badge">CUT</span>` : '';
+        return `<tr class="expand-golfer-row">
+          <td class="pos-col"></td>
+          <td class="name-col expand-golfer-name">${g.name}${cutBadge}</td>
+          <td>${fmtScore(g.r1)}</td>
+          <td>${fmtScore(g.r2)}</td>
+          <td>${fmtScore(g.r3)}</td>
+          <td>${fmtScore(g.r4)}</td>
+          <td>${fmtScore(g.total)}</td>
+        </tr>`;
+      }).join('') : '';
+
+      const expandId = `expand-${i}`;
+      return `
+        <tbody>
+          <tr class="lb-row ${i === 0 && hasScores ? 'top-row' : ''}" onclick="toggleExpand(this, '${expandId}')">
+            <td class="pos-col">${pos}</td>
+            <td class="name-col">${p.name} <span class="expand-chevron">›</span></td>
+            <td>${fmtScore(p.r1)}</td>
+            <td>${fmtScore(p.r2)}</td>
+            <td>${fmtScore(p.r3)}</td>
+            <td>${fmtScore(p.r4)}</td>
+            <td>${fmtScore(p.teamScore)}</td>
+          </tr>
+        </tbody>
+        <tbody class="expand-panel" id="${expandId}">${golferRows}</tbody>`;
+    }).join('');
+
+    el.innerHTML = `
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th class="pos-col">Pos</th>
+            <th class="name-col">Player</th>
+            <th>R1</th><th>R2</th><th>R3</th><th>R4</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  // ── Render teams ─────────────────────────────────────────────────────
+  function rankLabel(p) {
+    if (!p.rank) return '';
+    const prefix = p.isTied ? 'T' : '';
+    const suf = p.rank === 1 ? 'st' : p.rank === 2 ? 'nd' : p.rank === 3 ? 'rd' : 'th';
+    return prefix + p.rank + suf;
+  }
+
+  function rankBadgeHtml(p) {
+    if (!p.rank) return '';
+    const cls = p.rank <= 3 && !p.isTied ? `rank-${p.rank}` : '';
+    return `<span class="rank-badge ${cls}">${rankLabel(p)}</span>`;
+  }
+
+  function renderTeams(players) {
+    const el = document.getElementById('teams-grid');
+
+    el.innerHTML = players.map(p => {
+      const sc = scoreClass(p.teamScore);
+      const badge = rankBadgeHtml(p);
+      const header = `
+        <div class="card-header">
+          ${badge}
+          <span class="card-header-spacer"></span>
+          <span class="card-name">${p.name}</span>
+          <span class="card-total ${sc}">${teamScoreDisplay(p.teamScore)}</span>
+        </div>`;
+
+      // Front: photo tiles
+      const tiles = p.golfers.map(g => {
+        const url = photoUrl(g.name);
+        const ini = initials(g.name);
+        const img = `
+          <div class="golfer-photo-wrap">
+            ${url ? `<img class="golfer-photo" src="${url}" alt="${g.name}"
+              onload="this.nextElementSibling.classList.add('hidden')"
+              onerror="this.remove()">` : ''}
+            <div class="golfer-initials">${ini}</div>
+          </div>`;
+        const cutBadge = g.missedCut ? `<span class="cut-badge">CUT</span>` : '';
+        return `
+          <div class="golfer-tile">
+            ${img}
+            <div class="golfer-name">${g.name}${cutBadge}</div>
+            <div class="golfer-total-badge">${fmtScore(g.total)}</div>
+          </div>`;
+      }).join('');
+
+      // Back: round-by-round table
+      const backRows = p.golfers.map(g => {
+        const cutBadge = g.missedCut ? `<span class="cut-badge">CUT</span>` : '';
+        return `
+          <tr>
+            <td class="name-td">${g.name}${cutBadge}</td>
+            <td>${fmtScore(g.r1)}</td>
+            <td>${fmtScore(g.r2)}</td>
+            <td>${fmtScore(g.r3)}</td>
+            <td>${fmtScore(g.r4)}</td>
+            <td>${fmtScore(g.total)}</td>
+          </tr>`;
+      }).join('');
+
+      return `
+        <div class="team-card" onclick="this.classList.toggle('flipped')">
+          <div class="card-inner">
+            <div class="card-front">
+              ${header}
+              <div class="golfer-grid">${tiles}</div>
+              <div class="flip-hint">Tap for round scores ›</div>
+            </div>
+            <div class="card-back">
+              ${header}
+              <table class="back-table">
+                <thead><tr>
+                  <th class="name-th">Golfer</th>
+                  <th>R1</th><th>R2</th><th>R3</th><th>R4</th><th>Total</th>
+                </tr></thead>
+                <tbody>${backRows}</tbody>
+              </table>
+              <div class="back-hint">Tap to flip back ‹</div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // ── Load & render ────────────────────────────────────────────────────
+  async function loadData() {
+    document.getElementById('last-updated').textContent = 'loading…';
+    try {
+      const table = await loadSheetData();
+      const { players, leaderboard } = parseSheet(table);
+      renderLeaderboard(leaderboard, players);
+      renderTeams(players);
+      document.getElementById('last-updated').textContent =
+        new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (err) {
+      console.error(err);
+      document.getElementById('leaderboard').innerHTML =
+        `<div class="error-msg">Could not load data: ${err.message}</div>`;
+      document.getElementById('last-updated').textContent = 'failed';
+    }
+  }
+
+  function toggleExpand(row, id) {
+    const panel = document.getElementById(id);
+    const isOpen = panel.classList.toggle('expanded');
+    row.classList.toggle('open', isOpen);
+  }
+
+  loadData();
+  setInterval(loadData, 5 * 60 * 1000);
+
+  // ── Sticky shrinking header ───────────────────────────────────────────
+  const pageHeader = document.querySelector('.page-header');
+  window.addEventListener('scroll', () => {
+    pageHeader.classList.toggle('shrunk', window.scrollY > 60);
+  }, { passive: true });
+
+  // ── Azalea footer ─────────────────────────────────────────────────────
+  const probe = new Image();
+  probe.onload = function () {
+    const footer = document.querySelector('.azalea-footer');
+    const imgH = 260;
+    const imgW = Math.round(this.naturalWidth * (imgH / this.naturalHeight));
+    const overlap = Math.round(imgW * 0.20); // 20% overlap
+    const stride = imgW - overlap;
+    const count = Math.ceil((window.innerWidth + imgW) / stride) + 1;
+
+    for (let i = 0; i < count; i++) {
+      const img = document.createElement('img');
+      img.src = 'azaleas.png';
+      img.className = 'azalea-img';
+      if (i > 0) img.style.marginLeft = `-${overlap}px`;
+      footer.appendChild(img);
+    }
+  };
+  probe.src = 'azaleas.png';
+</script>
+<div class="azalea-footer"></div>
+</body>
+</html>
