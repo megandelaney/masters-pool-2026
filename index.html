@@ -879,11 +879,15 @@
     leaderboard.forEach(p => { rankMap[p.name] = { rank: p.rank, isTied: p.isTied }; });
     players.forEach(p => { const r = rankMap[p.name] || {}; p.rank = r.rank || null; p.isTied = r.isTied || false; });
 
-    // Detect missed cut: has R1+R2 but no R3, when R3 data exists for others
+    // Detect missed cut: scored worse than +4 after R1+R2, or has R1+R2 but no R3 when others have R3
     const anyR3 = players.some(p => p.golfers.some(g => g.r3 !== null));
-    if (anyR3) {
+    const anyR2 = players.some(p => p.golfers.some(g => g.r2 !== null));
+    if (anyR2) {
       players.forEach(p => p.golfers.forEach(g => {
-        g.missedCut = g.r1 !== null && g.r2 !== null && g.r3 === null;
+        const twoRoundTotal = (g.r1 !== null && g.r2 !== null) ? g.r1 + g.r2 : null;
+        const scoredOverCut = twoRoundTotal !== null && twoRoundTotal > 4;
+        const noR3WhenOthersHaveIt = anyR3 && g.r1 !== null && g.r2 !== null && g.r3 === null;
+        g.missedCut = scoredOverCut || noR3WhenOthersHaveIt;
       }));
     }
 
